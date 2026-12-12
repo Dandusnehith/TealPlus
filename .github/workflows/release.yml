@@ -1,0 +1,48 @@
+name: Windows release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Confirm release tag matches package version
+        shell: pwsh
+        run: |
+          $manifest = Get-Content Cargo.toml -Raw
+          if ($manifest -notmatch '(?m)^version = "([^"]+)"$') {
+            throw 'Cargo.toml package version was not found.'
+          }
+          if ($env:GITHUB_REF_NAME -ne "v$($Matches[1])") {
+            throw "Release tag $env:GITHUB_REF_NAME must match v$($Matches[1])."
+          }
+      - name: Test
+        run: cargo test --all-targets
+      - name: Build release executable
+        run: cargo build --release
+      - name: Package and checksum
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path dist | Out-Null
+          Copy-Item target/release/teal.exe dist/teal.exe
+          Compress-Archive -Path dist/teal.exe -DestinationPath dist/teal-windows-x64.zip
+          $hash = (Get-FileHash dist/teal-windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  teal-windows-x64.zip" | Set-Content -NoNewline dist/teal-windows-x64.zip.sha256
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          gh release create "$env:GITHUB_REF_NAME" `
+            dist/teal-windows-x64.zip `
+            dist/teal-windows-x64.zip.sha256 `
+            --verify-tag `
+            --generate-notes
