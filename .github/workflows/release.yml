@@ -17,12 +17,16 @@ jobs:
       - name: Confirm release tag matches package version
         shell: pwsh
         run: |
-          $manifest = Get-Content Cargo.toml -Raw
-          if ($manifest -notmatch '(?m)^version = "([^"]+)"$') {
-            throw 'Cargo.toml package version was not found.'
+          $metadata = cargo metadata --no-deps --format-version 1 | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) {
+            throw 'Could not read the Cargo package version.'
           }
-          if ($env:GITHUB_REF_NAME -ne "v$($Matches[1])") {
-            throw "Release tag $env:GITHUB_REF_NAME must match v$($Matches[1])."
+          $version = ($metadata.packages | Select-Object -First 1).version
+          if (-not $version) {
+            throw 'Cargo metadata did not contain a package version.'
+          }
+          if ($env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Release tag $env:GITHUB_REF_NAME must match v$version."
           }
       - name: Test
         run: cargo test --all-targets
