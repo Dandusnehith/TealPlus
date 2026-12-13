@@ -1,0 +1,99 @@
+{
+  "scopeName": "source.teal-tx",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#constants"
+    },
+    {
+      "include": "#functions"
+    },
+    {
+      "include": "#operators"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.number-sign.teal-tx",
+          "match": "#.*$"
+        },
+        {
+          "name": "comment.line.double-slash.teal-tx",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.teal-tx",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.teal-tx",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.teal-tx",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.teal-tx",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.teal-tx",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "name": "constant.numeric.teal-tx",
+      "match": "\\b\\d[\\d_]*(?:\\.[\\d_]+)?(?:[eE][+-]?[\\d_]+)?\\b"
+    },
+    "keywords": {
+      "name": "keyword.control.teal-tx",
+      "match": "\\b(?:let|var|const|fn|struct|enum|if|else|while|for|in|match|case|try|catch|return|throw|break|continue|pass|and|or|not|map|set)\\b"
+    },
+    "constants": {
+      "name": "constant.language.teal-tx",
+      "match": "\\b(?:true|false|null)\\b"
+    },
+    "functions": {
+      "patterns": [
+        {
+          "name": "entity.name.function.teal-tx",
+          "match": "\\b(?<=fn\\s)[A-Za-z_][A-Za-z0-9_]*"
+        },
+        {
+          "name": "support.function.teal-tx",
+          "match": "\\b(?:print|len|str|int|float|bool|type|range|assert)\\b"
+        }
+      ]
+    },
+    "operators": {
+      "name": "keyword.operator.teal-tx",
+      "match": "\\*\\*=?|==|!=|<=|>=|<<=?|>>=?|\\+=|-=|\\*=|/=|%=|&&|\\|\\||->|=>|[+*/%<>=!&|^~:-]"
+    }
+  }
+}

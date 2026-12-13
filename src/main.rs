@@ -1,12 +1,12 @@
-use anyhow::{Result, bail};
+use anyhow::{Context, Result, bail};
 use clap::{Parser, Subcommand};
-use std::path::PathBuf;
+use std::{fs, path::PathBuf};
 
 #[derive(Parser)]
 #[command(
     name = "teal",
     version,
-    about = "A reliable Windows SDK and project toolchain"
+    about = "A Windows SDK manager, project toolchain, and Teal TX language"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -34,6 +34,11 @@ enum Command {
     Run,
     /// Test the Teal project in the current directory
     Test,
+    /// Check or run a .TX language source file
+    Tx {
+        #[command(subcommand)]
+        command: TxCommand,
+    },
     /// Check local Teal configuration and installed SDKs
     Doctor,
     /// Check for or install the latest Teal release
@@ -77,6 +82,14 @@ enum SelfCommand {
     },
 }
 
+#[derive(Subcommand)]
+enum TxCommand {
+    /// Check .TX source syntax without running it
+    Check { file: PathBuf },
+    /// Run a .TX source file
+    Run { file: PathBuf },
+}
+
 fn main() {
     if let Err(error) = run() {
         eprintln!("teal: {error:#}");
@@ -117,6 +130,18 @@ fn run() -> Result<()> {
         Some(Command::Build) => teal::project::execute("build")?,
         Some(Command::Run) => teal::project::execute("run")?,
         Some(Command::Test) => teal::project::execute("test")?,
+        Some(Command::Tx { command }) => match command {
+            TxCommand::Check { file } => {
+                let source = read_tx_file(&file)?;
+                teal::tx::check(&source).map_err(anyhow::Error::msg)?;
+                println!("TX syntax is valid: {}", file.display());
+            }
+            TxCommand::Run { file } => {
+                let source = read_tx_file(&file)?;
+                let result = teal::tx::run(&source).map_err(anyhow::Error::msg)?;
+                print!("{}", result.output);
+            }
+        },
         Some(Command::Doctor) => teal::doctor()?,
         Some(Command::SelfManage { command }) => match command {
             SelfCommand::Update { check } => teal::self_update(check)?,
@@ -129,6 +154,20 @@ fn run() -> Result<()> {
         }
     }
     Ok(())
+}
+
+fn read_tx_file(file: &PathBuf) -> Result<String> {
+    if !file
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("tx"))
+    {
+        bail!(
+            "TX source files must use the .TX extension: {}",
+            file.display()
+        );
+    }
+    fs::read_to_string(file).with_context(|| format!("reading TX source file {}", file.display()))
 }
 
 fn parse_sdk_spec(spec: &str) -> Result<(String, Option<String>)> {

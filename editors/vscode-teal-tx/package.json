@@ -1,0 +1,43 @@
+{
+  "name": "teal-tx-language-support",
+  "displayName": "Teal TX Language Support",
+  "description": "Syntax highlighting and snippets for Teal+ .TX source files.",
+  "version": "0.1.0",
+  "publisher": "dandusnehith",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "teal-tx",
+        "aliases": [
+          "Teal TX",
+          "TX"
+        ],
+        "extensions": [
+          ".TX",
+          ".tx"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "teal-tx",
+        "scopeName": "source.teal-tx",
+        "path": "./syntaxes/teal-tx.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "teal-tx",
+        "path": "./snippets/teal-tx.json"
+      }
+    ]
+  }
+}

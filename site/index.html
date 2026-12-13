@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#081711">
-    <meta name="description" content="Install and manage real Node.js and Go toolchains with Teal+, a checksum-verifying Windows developer CLI.">
+    <meta name="description" content="Install Node.js and Go toolchains, create projects, and write Teal TX .TX programs with Teal+, a Windows developer CLI.">
     <title>Teal+ — One command. Your toolchain.</title>
     <link rel="icon" href="icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
@@ -102,7 +102,7 @@
           <article class="feature-card">
             <div class="feature-symbol symbol-project">{ }</div>
             <h3>Start with working code</h3>
-            <p>Generate Node.js or Go projects with real source files and tests. Build, run, and test using the native compiler and runtime.</p>
+            <p>Generate Node.js, Go, or Teal TX projects with working source files and tests. TX files run on Teal's built-in interpreter.</p>
             <span class="card-tag">No demo-only paths</span>
           </article>
         </div>
@@ -134,7 +134,7 @@
         <div class="quickstart-heading">
           <p class="kicker">Your first minute</p>
           <h2>From zero to <span>running.</span></h2>
-          <p>Install Teal once. Add a runtime, create a project, and let the native toolchain do the work.</p>
+          <p>Install Teal once. Add a runtime, create a project, and run Teal TX code with the built-in interpreter.</p>
         </div>
         <div class="steps">
           <article class="step">
@@ -150,7 +150,7 @@ teal sdk install go</code></pre>
           </article>
           <article class="step">
             <div class="step-number">03</div>
-            <div><h3>Make something</h3><p>Create a tested project and run the real runtime.</p></div>
+            <div><h3>Make something</h3><p>Create a tested project, including Teal's new .TX language.</p></div>
             <pre><code>teal new hello --template node
 cd hello; teal test; teal run</code></pre>
           </article>

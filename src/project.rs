@@ -27,8 +27,8 @@ pub fn create(name: &str, template: &str, parent: &Path) -> Result<()> {
     {
         bail!("project name must contain only ASCII letters, numbers, '-' or '_'");
     }
-    if !matches!(template, "node" | "go") {
-        bail!("supported templates are node and go");
+    if !matches!(template, "node" | "go" | "tx") {
+        bail!("supported templates are node, go, and tx");
     }
     let project = parent.join(name);
     if project.exists() {
@@ -41,12 +41,28 @@ pub fn create(name: &str, template: &str, parent: &Path) -> Result<()> {
     match template {
         "node" => create_node_project(name, &staged_project)?,
         "go" => create_go_project(name, &staged_project)?,
+        "tx" => create_tx_project(name, &staged_project)?,
         _ => unreachable!(),
     }
     fs::rename(&staged_project, &project)
         .with_context(|| format!("moving completed project into {}", project.display()))?;
     println!("Created {template} project at {}", project.display());
     Ok(())
+}
+
+fn create_tx_project(name: &str, root: &Path) -> Result<()> {
+    fs::write(
+        root.join("main.TX"),
+        format!("fn main() {{\n    print(\"Hello from {name}!\");\n}}\n\nmain();\n"),
+    )
+    .context("writing TX entry point")?;
+    fs::create_dir(root.join("tests")).context("creating TX test directory")?;
+    fs::write(
+        root.join("tests").join("basic.TX"),
+        "assert(2 + 2 == 4, \"integer arithmetic works\");\n",
+    )
+    .context("writing TX test")?;
+    write_teal_config(root, name, "tx")
 }
 
 fn create_node_project(name: &str, root: &Path) -> Result<()> {
@@ -109,9 +125,9 @@ fn load_project() -> Result<(PathBuf, ProjectFile)> {
         )
     })?;
     let project: ProjectFile = toml::from_str(&content).context("parsing Teal.toml")?;
-    if !matches!(project.project.language.as_str(), "node" | "go") {
+    if !matches!(project.project.language.as_str(), "node" | "go" | "tx") {
         bail!(
-            "unsupported project language '{}'; supported languages are node and go",
+            "unsupported project language '{}'; supported languages are node, go, and tx",
             project.project.language
         );
     }
@@ -122,6 +138,10 @@ pub fn execute(action: &str) -> Result<()> {
     let (root, project) = load_project()?;
     let language = project.project.language.as_str();
     let name = project.project.name.as_str();
+    if language == "tx" {
+        execute_tx(&root, action)?;
+        return Ok(());
+    }
     let (program, args): (PathBuf, Vec<String>) = match (language, action) {
         ("node", "build") => (
             sdk::executable("node", "node")?,
@@ -169,9 +189,69 @@ pub fn execute(action: &str) -> Result<()> {
     Ok(())
 }
 
+fn execute_tx(root: &Path, action: &str) -> Result<()> {
+    match action {
+        "build" => {
+            let entry = root.join("main.TX");
+            let source = fs::read_to_string(&entry)
+                .with_context(|| format!("reading TX entry point {}", entry.display()))?;
+            crate::tx::check(&source).map_err(anyhow::Error::msg)?;
+            println!("build {} (tx): syntax checked", root.display());
+        }
+        "run" => run_tx_file(&root.join("main.TX"))?,
+        "test" => {
+            let tests_path = root.join("tests");
+            let mut tests = fs::read_dir(&tests_path)
+                .with_context(|| format!("reading TX tests in {}", tests_path.display()))?
+                .map(|entry| {
+                    entry
+                        .map(|entry| entry.path())
+                        .with_context(|| format!("reading an entry in {}", tests_path.display()))
+                })
+                .collect::<Result<Vec<_>>>()?;
+            tests.retain(|path| {
+                path.is_file()
+                    && path
+                        .extension()
+                        .and_then(|extension| extension.to_str())
+                        .is_some_and(|extension| extension.eq_ignore_ascii_case("tx"))
+            });
+            tests.sort();
+            if tests.is_empty() {
+                bail!("no .TX tests found in {}", tests_path.display());
+            }
+            for test in tests {
+                run_tx_file(&test)?;
+            }
+            println!("TX tests passed");
+        }
+        other => bail!("unsupported TX project operation '{other}'"),
+    }
+    Ok(())
+}
+
+fn run_tx_file(path: &Path) -> Result<()> {
+    if !path
+        .extension()
+        .and_then(|extension| extension.to_str())
+        .is_some_and(|extension| extension.eq_ignore_ascii_case("tx"))
+    {
+        bail!(
+            "TX source files must use the .TX extension: {}",
+            path.display()
+        );
+    }
+    let source = fs::read_to_string(path)
+        .with_context(|| format!("reading TX source file {}", path.display()))?;
+    let result = crate::tx::run(&source).map_err(anyhow::Error::msg)?;
+    print!("{}", result.output);
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::create;
+    use std::fs;
 
     #[test]
     fn creates_node_project_with_test_and_teal_config() {
@@ -188,5 +268,21 @@ mod tests {
         let temp = tempfile::tempdir().unwrap();
         create("sample-app", "go", temp.path()).unwrap();
         assert!(create("sample-app", "go", temp.path()).is_err());
+    }
+
+    #[test]
+    fn creates_and_executes_a_tx_project() {
+        let temp = tempfile::tempdir().unwrap();
+        create("sample-tx", "tx", temp.path()).unwrap();
+        let root = temp.path().join("sample-tx");
+        assert!(root.join("main.TX").is_file());
+        assert!(root.join("tests").join("basic.TX").is_file());
+        assert!(root.join("Teal.toml").is_file());
+
+        let source = fs::read_to_string(root.join("main.TX")).unwrap();
+        let result = crate::tx::run(&source).unwrap();
+        assert_eq!(result.output, "Hello from sample-tx!\n");
+        let test_source = fs::read_to_string(root.join("tests").join("basic.TX")).unwrap();
+        crate::tx::run(&test_source).unwrap();
     }
 }

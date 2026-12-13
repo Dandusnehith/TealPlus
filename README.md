@@ -68,11 +68,12 @@ Install paths:
 
 ## Projects
 
-Create a ready-to-run Node.js or Go project:
+Create a ready-to-run Node.js, Go, or Teal TX project:
 
 ```powershell
 teal new hello-node --template node
 teal new hello-go --template go
+teal new hello-tx --template tx
 ```
 
 Each generated project has a `Teal.toml`, source files, and a runnable test. From its folder:
@@ -83,7 +84,44 @@ teal run
 teal test
 ```
 
-Node projects use the real Node executable (`node --check`, `node index.js`, `node --test`). Go projects use the real Go toolchain (`go build`, `go run`, `go test`).
+Node projects use the real Node executable (`node --check`, `node index.js`, `node --test`). Go projects use the real Go toolchain (`go build`, `go run`, `go test`). TX projects use Teal's included interpreter and check, run, or execute every `.TX` test file.
+
+## Teal TX language
+
+Teal TX is Teal's own `.TX` language. It borrows familiar ideas from Python, C++, Rust, and C#, but it is a distinct interpreted language—not a Python/C++/Rust/C# compatibility layer or native compiler.
+
+```tx
+struct Point {
+    x: int;
+    y: int;
+    fn sum() -> int {
+        return this.x + this.y;
+    }
+}
+
+fn main() {
+    let points = [Point(2, 3), Point(4, 5)];
+    let totals = [point.sum() for point in points];
+    for total in totals {
+        print(total);
+    }
+}
+
+main();
+```
+
+Check or run an individual source file:
+
+```powershell
+teal tx check .\main.TX
+teal tx run .\main.TX
+```
+
+The current runtime supports variables with basic type annotations, functions and closures, structs and methods, enums, arithmetic/boolean/bitwise/comparison operators, arrays/tuples/sets/maps, indexing and member access, list comprehensions, if/else, while/for, match, return/break/continue, try/catch, and built-ins such as `print`, `range`, `len`, `type`, and `assert`. See [the TX language guide](docs/TX_LANGUAGE.md) for syntax and known limitations.
+
+VS Code syntax highlighting, bracket/comment configuration, and snippets are available as a local extension in [`editors/vscode-teal-tx/`](editors/vscode-teal-tx/).
+
+TX is not CPython, C++, Rust, or C#. It does not currently implement their full grammars or runtimes, native code generation, ownership/borrow checking, inline assembly, imports/modules, async/await, or FFI.
 
 ## Commands
 
@@ -97,6 +135,8 @@ teal sdk use <node|go> <installed-version>
 teal sdk update <node|go>
 teal new <name> --template <node|go>
 teal build | run | test
+teal tx check <file.TX>
+teal tx run <file.TX>
 teal doctor
 teal self update [--check]
 teal env [--shell powershell]

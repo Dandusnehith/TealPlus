@@ -1,8 +1,8 @@
 [package]
 name = "teal"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
-description = "A Windows-first SDK manager and project toolchain"
+description = "A Windows-first SDK manager, project toolchain, and Teal TX language"
 license = "MIT"
 repository = "https://github.com/Dandusnehith/TealPlus"
 
