@@ -4,8 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#081711">
-    <meta name="description" content="Install Node.js and Go toolchains, create projects, and write Teal TX .TX programs with Teal+, a Windows developer CLI.">
-    <title>Teal+ — One command. Your toolchain.</title>
+    <meta name="description" content="Install verified Node.js and Go toolchains, scaffold real projects, and build a Windows executable with Teal+.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Teal+ — From first command to real executable">
+    <meta property="og:description" content="A Windows developer CLI for verified toolchains, working project templates, and Teal TX.">
+    <meta property="og:url" content="https://dandusnehith.github.io/TealPlus/">
+    <meta name="twitter:card" content="summary">
+    <title>Teal+ — Build it. Ship the .exe.</title>
     <link rel="icon" href="icon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
     <script src="app.js" defer></script>
@@ -20,6 +25,7 @@
       </a>
       <nav aria-label="Main navigation">
         <a href="#features">Features</a>
+        <a href="#example">Example</a>
         <a href="#toolchains">Toolchains</a>
         <a href="#quickstart">Quickstart</a>
         <a class="nav-github" href="https://github.com/Dandusnehith/TealPlus" target="_blank" rel="noopener noreferrer">
@@ -31,15 +37,15 @@
     <main>
       <section class="hero">
         <div class="hero-copy">
-          <div class="eyebrow"><span class="status-dot"></span><span id="release-status">Windows x64 · open source</span></div>
-          <h1>Your tools.<br><span>One command.</span></h1>
-          <p class="hero-lede">Install real language toolchains, create a working project, and get straight to building. No pretend compilers. No mystery downloads.</p>
+          <div class="eyebrow"><span class="status-dot"></span><span>Windows x64 · stable release</span></div>
+          <h1>Build it.<br><span>Ship the .exe.</span></h1>
+          <p class="hero-lede">Install verified toolchains, create a working project, and build with the real compiler. Teal+ keeps the path from setup to running code refreshingly short.</p>
           <div class="hero-actions">
-            <button class="button button-primary" id="install-latest" type="button">
-              <span class="button-icon" aria-hidden="true">↓</span>
-              <span><strong>Install Latest Teal</strong><small id="release-version">Checks GitHub for updates</small></span>
+            <button class="button button-primary" id="copy-install-hero" type="button">
+              <span class="button-icon" aria-hidden="true">&gt;_</span>
+              <span><strong>Copy installer</strong><small>Verified PowerShell</small></span>
             </button>
-            <a class="button button-secondary" id="download-button" href="https://github.com/Dandusnehith/TealPlus/releases/latest"><strong>Download</strong> <span aria-hidden="true">↓</span></a>
+            <a class="button button-secondary" href="https://github.com/Dandusnehith/TealPlus/releases/latest/download/teal-windows-x64.zip"><strong>Get Teal+</strong> <span aria-hidden="true">↓</span></a>
           </div>
           <div class="install-line">
             <code id="install-command">irm https://raw.githubusercontent.com/Dandusnehith/TealPlus/main/install.ps1 | iex</code>
@@ -47,7 +53,7 @@
           </div>
           <p class="copy-status" id="copy-status" aria-live="polite">PowerShell · verifies the release checksum before install</p>
         </div>
-        <div class="hero-art" aria-label="Teal command line preview">
+        <div class="hero-art" aria-label="Example Teal+ build session">
           <div class="orb orb-one"></div><div class="orb orb-two"></div>
           <div class="terminal">
             <div class="terminal-bar">
@@ -55,17 +61,18 @@
               <span>teal — PowerShell</span><span class="terminal-lock">●</span>
             </div>
             <div class="terminal-body">
-              <p><span class="prompt">PS</span> teal sdk install node</p>
-              <p class="muted-line">Resolving official Node.js releases...</p>
-              <p class="ok-line"><span>✓</span> SHA-256 verified</p>
-              <p class="ok-line"><span>✓</span> Node.js <b id="node-version">latest</b> installed</p>
+              <p><span class="prompt">PS</span> teal new teal-greeter --template go</p>
+              <p class="ok-line"><span>✓</span> Project ready</p>
               <p class="spacer"></p>
-              <p><span class="prompt">PS</span> teal new hello --template node</p>
-              <p class="ok-line"><span>✓</span> Created project · ready to run</p>
+              <p><span class="prompt">PS</span> teal test</p>
+              <p class="ok-line"><span>✓</span> Go tests passed</p>
+              <p><span class="prompt">PS</span> teal build</p>
+              <p class="ok-line"><span>✓</span> build/teal-greeter.exe</p>
               <p class="spacer"></p>
-              <p><span class="prompt">PS</span> <span class="cursor"></span></p>
+              <p><span class="prompt">PS</span> .\build\teal-greeter.exe Ada</p>
+              <p class="ok-line">Welcome, Ada!</p>
             </div>
-            <div class="terminal-foot"><span>●</span> verified vendor download <span class="foot-right">teal doctor</span></div>
+            <div class="terminal-foot"><span>●</span> built with Teal+ <span class="foot-right">Windows x64</span></div>
           </div>
           <div class="floating-chip chip-one"><span class="chip-symbol">N</span> Node.js <b>official</b></div>
           <div class="floating-chip chip-two"><span class="chip-symbol go-symbol">g</span> Go <b>official</b></div>
@@ -78,6 +85,38 @@
         <div><span class="trust-icon">⌑</span><span>SHA-256 verified</span></div>
         <div><span class="trust-icon">⌘</span><span>Windows x64</span></div>
         <div><span class="trust-icon">◇</span><span>Open source · MIT</span></div>
+      </section>
+
+      <section class="example-section section" id="example">
+        <div class="example-copy">
+          <p class="kicker">A real Teal+ build</p>
+          <h2>Small app.<br><span>Real Windows .exe.</span></h2>
+          <p>This sample was scaffolded, tested, and compiled through Teal+. Download the executable or explore the Go source and build it yourself.</p>
+          <div class="example-actions">
+            <a class="button button-primary" href="https://github.com/Dandusnehith/TealPlus/releases/latest/download/teal-greeter-windows-x64.exe">
+              <strong>Download the example</strong><span aria-hidden="true">↓</span>
+            </a>
+            <a class="text-link" href="https://github.com/Dandusnehith/TealPlus/releases/latest/download/teal-greeter-windows-x64.exe.sha256">SHA-256 checksum <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="https://github.com/Dandusnehith/TealPlus/tree/main/examples/teal-greeter" target="_blank" rel="noopener noreferrer">Browse example source <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="example-note">Windows x64 · Go · no third-party dependencies</p>
+        </div>
+        <div class="example-card" aria-label="Teal+ example build and output">
+          <div class="example-card-head">
+            <span><i></i><i></i><i></i></span>
+            <code>examples/teal-greeter</code>
+            <b>BUILT</b>
+          </div>
+          <pre class="example-commands"><code><span class="prompt">PS&gt;</span> teal test
+<span class="success">ok   teal-greeter</span>
+
+<span class="prompt">PS&gt;</span> teal build
+<span class="success">build/teal-greeter.exe</span>
+
+<span class="prompt">PS&gt;</span> .\build\teal-greeter.exe Ada
+<span class="output">Welcome, Ada!</span></code></pre>
+          <div class="example-card-foot"><span>✓ Tests passing</span><span>↗ Native Go build</span></div>
+        </div>
       </section>
 
       <section class="section" id="features">
@@ -134,7 +173,7 @@
         <div class="quickstart-heading">
           <p class="kicker">Your first minute</p>
           <h2>From zero to <span>running.</span></h2>
-          <p>Install Teal once. Add a runtime, create a project, and run Teal TX code with the built-in interpreter.</p>
+          <p>Install Teal once. Add Go, scaffold a project, and let the native compiler create your executable.</p>
         </div>
         <div class="steps">
           <article class="step">
@@ -151,8 +190,9 @@ teal sdk install go</code></pre>
           <article class="step">
             <div class="step-number">03</div>
             <div><h3>Make something</h3><p>Create a tested project, including Teal's new .TX language.</p></div>
-            <pre><code>teal new hello --template node
-cd hello; teal test; teal run</code></pre>
+            <pre><code>teal new hello --template go
+cd hello; teal test; teal build
+.\build\hello.exe</code></pre>
           </article>
         </div>
         <div class="quickstart-footer">

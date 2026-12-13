@@ -86,6 +86,19 @@ teal test
 
 Node projects use the real Node executable (`node --check`, `node index.js`, `node --test`). Go projects use the real Go toolchain (`go build`, `go run`, `go test`). TX projects use Teal's included interpreter and check, run, or execute every `.TX` test file.
 
+### Build the example executable
+
+The [Teal+ Go greeter](examples/teal-greeter/) is a complete sample project. From its folder:
+
+```powershell
+teal sdk install go
+teal test
+teal build
+.\build\teal-greeter.exe Ada Lovelace
+```
+
+Teal+ runs the Go tests and builds a Windows `.exe` with the official Go compiler. You can also [download the prebuilt example](https://github.com/Dandusnehith/TealPlus/releases/latest/download/teal-greeter-windows-x64.exe).
+
 ## Teal TX language
 
 Teal TX is Teal's own `.TX` language. It borrows familiar ideas from Python, C++, Rust, and C#, but it is a distinct interpreted language—not a Python/C++/Rust/C# compatibility layer or native compiler.

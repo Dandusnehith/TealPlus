@@ -32,6 +32,29 @@ jobs:
         run: cargo test --all-targets
       - name: Build release executable
         run: cargo build --release
+      - name: Install Go with Teal+
+        shell: pwsh
+        run: |
+          & .\target\release\teal.exe sdk install go
+          if ($LASTEXITCODE -ne 0) {
+            throw 'Teal+ could not install the verified Go toolchain.'
+          }
+      - name: Test and build Teal+ example
+        shell: pwsh
+        run: |
+          Push-Location examples/teal-greeter
+          try {
+            & ..\..\target\release\teal.exe test
+            if ($LASTEXITCODE -ne 0) {
+              throw 'The Teal+ Go example tests failed.'
+            }
+            & ..\..\target\release\teal.exe build
+            if ($LASTEXITCODE -ne 0) {
+              throw 'Teal+ could not build the Go example executable.'
+            }
+          } finally {
+            Pop-Location
+          }
       - name: Package and checksum
         shell: pwsh
         run: |
@@ -40,6 +63,9 @@ jobs:
           Compress-Archive -Path dist/teal.exe -DestinationPath dist/teal-windows-x64.zip
           $hash = (Get-FileHash dist/teal-windows-x64.zip -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  teal-windows-x64.zip" | Set-Content -NoNewline dist/teal-windows-x64.zip.sha256
+          Copy-Item examples/teal-greeter/build/teal-greeter.exe dist/teal-greeter-windows-x64.exe
+          $exampleHash = (Get-FileHash dist/teal-greeter-windows-x64.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$exampleHash  teal-greeter-windows-x64.exe" | Set-Content -NoNewline dist/teal-greeter-windows-x64.exe.sha256
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,5 +74,7 @@ jobs:
           gh release create "$env:GITHUB_REF_NAME" `
             dist/teal-windows-x64.zip `
             dist/teal-windows-x64.zip.sha256 `
+            dist/teal-greeter-windows-x64.exe `
+            dist/teal-greeter-windows-x64.exe.sha256 `
             --verify-tag `
             --generate-notes

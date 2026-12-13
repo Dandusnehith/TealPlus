@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 — 2026-12-12
+
+- Add a tested Teal+ Go greeter example and downloadable Windows executable.
+- Build and checksum the sample executable through Teal+ in the Windows release workflow.
+- Refresh the landing page with a real build showcase and reliable latest-release download links.
+
 ## 0.3.0 — 2026-12-12
 
 - Add 66 TX built-in utilities and 38 additional array, set, map, and string operations.
