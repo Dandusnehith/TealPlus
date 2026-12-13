@@ -88,6 +88,10 @@ enum TxCommand {
     Check { file: PathBuf },
     /// Run a .TX source file
     Run { file: PathBuf },
+    /// Run one .TX test file and report success
+    Test { file: PathBuf },
+    /// Run a short TX program passed on the command line
+    Eval { source: String },
 }
 
 fn main() {
@@ -141,6 +145,16 @@ fn run() -> Result<()> {
                 let result = teal::tx::run(&source).map_err(anyhow::Error::msg)?;
                 print!("{}", result.output);
             }
+            TxCommand::Test { file } => {
+                let source = read_tx_file(&file)?;
+                let result = teal::tx::run(&source).map_err(anyhow::Error::msg)?;
+                print!("{}", result.output);
+                println!("TX test passed: {}", file.display());
+            }
+            TxCommand::Eval { source } => {
+                let result = teal::tx::run(&source).map_err(anyhow::Error::msg)?;
+                print!("{}", result.output);
+            }
         },
         Some(Command::Doctor) => teal::doctor()?,
         Some(Command::SelfManage { command }) => match command {
@@ -186,7 +200,7 @@ fn parse_sdk_spec(spec: &str) -> Result<(String, Option<String>)> {
 
 #[cfg(test)]
 mod tests {
-    use super::parse_sdk_spec;
+    use super::{parse_sdk_spec, read_tx_file};
 
     #[test]
     fn parses_sdk_and_optional_version() {
@@ -201,5 +215,14 @@ mod tests {
     fn rejects_empty_or_unknown_sdk_specs() {
         assert!(parse_sdk_spec("node@").is_err());
         assert!(parse_sdk_spec("python").is_err());
+    }
+
+    #[test]
+    fn reads_tx_files_case_insensitively_and_rejects_other_extensions() {
+        let directory = tempfile::tempdir().unwrap();
+        let source = directory.path().join("sample.TX");
+        std::fs::write(&source, "print(42);").unwrap();
+        assert_eq!(read_tx_file(&source).unwrap(), "print(42);");
+        assert!(read_tx_file(&directory.path().join("sample.py")).is_err());
     }
 }

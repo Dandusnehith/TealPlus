@@ -117,9 +117,16 @@ teal tx check .\main.TX
 teal tx run .\main.TX
 ```
 
-The current runtime supports variables with basic type annotations, functions and closures, structs and methods, enums, arithmetic/boolean/bitwise/comparison operators, arrays/tuples/sets/maps, indexing and member access, list comprehensions, if/else, while/for, match, return/break/continue, try/catch, and built-ins such as `print`, `range`, `len`, `type`, and `assert`. See [the TX language guide](docs/TX_LANGUAGE.md) for syntax and known limitations.
+The current runtime supports variables with basic type annotations, functions and closures, structs and methods, enums, arithmetic/boolean/bitwise/comparison operators, arrays/tuples/sets/maps, indexing and member access, list comprehensions, if/else, while/for, match, return/break/continue, try/catch, and a standard library for math, collections, strings, Unicode, JSON, conversions, and assertions. See [the TX language guide](docs/TX_LANGUAGE.md) for the full catalog and limitations.
 
 VS Code syntax highlighting, bracket/comment configuration, and snippets are available as a local extension in [`editors/vscode-teal-tx/`](editors/vscode-teal-tx/).
+
+TX also has direct test and expression workflows:
+
+```powershell
+teal tx test .\tests\basic.TX
+teal tx eval 'print(2 ** 10);'
+```
 
 TX is not CPython, C++, Rust, or C#. It does not currently implement their full grammars or runtimes, native code generation, ownership/borrow checking, inline assembly, imports/modules, async/await, or FFI.
 
@@ -137,6 +144,8 @@ teal new <name> --template <node|go>
 teal build | run | test
 teal tx check <file.TX>
 teal tx run <file.TX>
+teal tx test <file.TX>
+teal tx eval <source>
 teal doctor
 teal self update [--check]
 teal env [--shell powershell]

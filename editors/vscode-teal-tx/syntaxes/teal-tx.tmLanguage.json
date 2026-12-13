@@ -87,7 +87,7 @@
         },
         {
           "name": "support.function.teal-tx",
-          "match": "\\b(?:print|len|str|int|float|bool|type|range|assert)\\b"
+          "match": "\\b(?:print|len|str|int|float|bool|type|range|range_inclusive|assert|assert_eq|assert_ne|assert_approx|abs|min|max|sum|round|floor|ceil|sqrt|pow|clamp|first|last|reverse|sort|unique|enumerate|zip|all|any|filter|transform|reduce|join|split|replace|trim|starts_with|ends_with|contains|keys|values|items|is_empty|chars|ord|chr|json_encode|json_decode|to_array|to_tuple|to_set|to_map|flatten|take|drop|chunk|find|find_index|count|partition|repeat|is_number|is_string|is_array|is_map|is_set|is_tuple|repr|merge|copy|is_finite|is_nan)\\b"
         }
       ]
     },

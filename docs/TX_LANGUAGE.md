@@ -7,6 +7,8 @@ TX is an interpreted language built into Teal+. Source files use the `.TX` exten
 ```powershell
 teal tx check .\main.TX
 teal tx run .\main.TX
+teal tx test .\tests\basic.TX
+teal tx eval 'print(2 ** 10);'
 
 teal new hello --template tx
 cd hello
@@ -66,10 +68,16 @@ Statements end with `;`, including `return`, `break`, `continue`, `pass`, `throw
 
 The lexer supports identifiers, signed 64-bit integer and floating-point literals (including exponents and digit separators), quoted strings with common escapes, and source-positioned diagnostics. Values include null, booleans, numbers, strings, arrays, tuples, sets, maps, enums, structs, and functions. Operators include arithmetic, exponentiation, comparisons, assignment and compound assignment, boolean and bitwise operations, shifts, and membership with `in`. `/` performs true division.
 
-Built-ins: `print`, `len`, `str`, `int`, `float`, `bool`, `type`, `range`, and `assert`. Arrays have `push`, `pop`, `length`, and `len`; strings have `upper`, `lower`, `contains`, `length`, and `len`.
+## Standard library
+
+The built-ins now cover output and conversion (`print`, `str`, `int`, `float`, `bool`, `type`, `repr`, `to_array`, `to_tuple`, `to_set`, `to_map`, `copy`); numeric work (`abs`, `min`, `max`, `sum`, `round`, `floor`, `ceil`, `sqrt`, `pow`, `clamp`, `is_number`, `is_finite`, `is_nan`); sequence work (`range`, `range_inclusive`, `first`, `last`, `reverse`, `sort`, `unique`, `enumerate`, `zip`, `take`, `drop`, `chunk`, `flatten`, `count`, `find`, `find_index`, `partition`, `repeat`, `all`, `any`, `filter`, `transform`, `reduce`); string work (`join`, `split`, `replace`, `trim`, `starts_with`, `ends_with`, `contains`, `chars`, `ord`, `chr`, `is_string`); collection access (`keys`, `values`, `items`, `merge`, `is_empty`, `is_array`, `is_map`, `is_set`, `is_tuple`); assertions (`assert`, `assert_eq`, `assert_ne`, `assert_approx`); and JSON (`json_encode`, `json_decode`).
+
+Arrays provide `push`, `pop`, `clear`, `extend`, `insert`, `remove`, `contains`, `reverse`, `sort`, `unique`, `slice`, `count`, and `take`, plus the `length`, `len`, and `is_empty` properties. Sets provide `add`, `remove`, `contains`, `union`, `intersection`, `difference`, and `symmetric_difference`. Maps provide `keys`, `values`, `items`, `has`, `get`, `remove`, `clear`, `set`, `set_default`, and `merge`. Strings provide `upper`, `lower`, `trim`, `contains`, `starts_with`, `ends_with`, `replace`, `split`, `chars`, `count`, `repeat`, `is_digit`, and `is_alpha`, plus `length`, `len`, and `is_empty` properties.
+
+`sort` orders numbers or strings and rejects incomparable values. `range` uses an exclusive end; `range_inclusive` includes its end. `to_map` accepts a map or an iterable of two-item pairs with string keys. JSON maps to TX maps and JSON arrays to TX arrays; struct fields encode as JSON objects and enum members encode as `"Enum.Variant"`. Unsupported values such as functions fail with an explicit conversion error.
 
 ## Current limitations
 
-TX is a small standalone dialect with an interpreter, not an implementation of any source language named above. It currently has no imports/modules, package ecosystem, async/await, generators, decorators, Python-style indentation blocks, C++ templates or native compilation, Rust ownership/borrowing or macros, C# properties/events, inline assembly, or FFI. Type annotations check values at runtime and do not provide static type checking. Floating-point and collection behavior is intentionally smaller than the corresponding standard libraries in those languages. Loops, ranges, and comprehensions have a 100,000-item safety limit; function calls are limited to 64 nested levels.
+TX is a small standalone dialect with an interpreter, not an implementation of any source language named above. It currently has no imports/modules, package ecosystem, async/await, generators, decorators, Python-style indentation blocks, C++ templates or native compilation, Rust ownership/borrowing or macros, C# properties/events, inline assembly, or FFI. Type annotations check values at runtime and do not provide static type checking. Floating-point and collection behavior is intentionally smaller than the corresponding standard libraries in those languages. Loops, ranges, and comprehensions have a 100,000-item safety limit; function calls are limited to 64 nested levels, and repeated strings are capped at 1,000,000 bytes.
 
 The implementation lives in `src/tx/`; focused interpreter, parser, lexer, and project tests run with `cargo test --all-targets`.

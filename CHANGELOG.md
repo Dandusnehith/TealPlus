@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 — 2026-12-12
+
+- Add 66 TX built-in utilities and 38 additional array, set, map, and string operations.
+- Add JSON encoding/decoding, Unicode helpers, conversions, higher-order collection functions, and inclusive ranges.
+- Add `teal tx test` and `teal tx eval` workflows and update VS Code highlighting for the expanded standard library.
+- Keep built-ins shadowable by user bindings and enforce collection, string, loop, and recursion safety limits.
+
 ## 0.2.0 — 2026-12-12
 
 - Add the Teal TX `.TX` language lexer, parser, interpreter, and built-in runtime functions.

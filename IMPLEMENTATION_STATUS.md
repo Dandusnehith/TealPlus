@@ -11,7 +11,7 @@ Teal+ is an early, Windows x64 CLI release. This file distinguishes working feat
 - Official Go Windows x64 ZIP provider: stable/latest and major/minor/exact selection, Go metadata SHA-256 verification, staging, safe extraction, and multiple versions.
 - Per-SDK version selection, installed-version listing, shell environment output, basic diagnostics.
 - Node.js and Go project templates with `Teal.toml`, executable build/run/test operations, and focused unit tests.
-- Teal TX `.TX` lexer, parser, interpreter, project template, and CLI check/run/test workflows, with runtime tests and explicit language limitations.
+- Teal TX `.TX` lexer, parser, interpreter, project template, and CLI check/run/test/eval workflows; math, collection, string, Unicode, conversion, assertion, and JSON standard-library APIs; VS Code highlighting/snippets; and explicit language limitations.
 - Latest Teal release check and Windows self-update through the verified release installer.
 - GitHub Actions CI and Windows release workflow; static GitHub Pages landing page with current-release detection.
 
